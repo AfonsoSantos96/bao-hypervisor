@@ -6,9 +6,13 @@
 #include <bao.h>
 #include <arch/sysregs.h>
 #include <cpu.h>
+#include <redundancy.h>
 
 void internal_abort_handler(unsigned long gprs[])
 {
+#ifdef redundancy
+    redundancy_abort(cpu()->vcpu, NULL);
+#endif
     for (ssize_t i = 14; i >= 0; i--) {
         console_printk("x%d:\t\t0x%0lx\n", i, gprs[14 - i]);
     }

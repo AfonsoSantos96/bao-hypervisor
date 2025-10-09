@@ -199,9 +199,13 @@
  * Default hypervisor memory attributes 0 -> Device-nGnRnE 1 -> Normal, Inner/Outer  WB/WA/RA 2 ->
  * Device-nGnRE
  */
+/*#define MAIR_EL2_DFLT                                                                             \
+    (((MAIR_OWBNT | MAIR_ORA | MAIR_OWA | MAIR_IWBNT | MAIR_IRA | MAIR_IWA) << MAIR_ATTR_WIDTH) | \
+        ((MAIR_DEV_nGnRE) << (MAIR_ATTR_WIDTH * 2)))*/
 #define MAIR_EL2_DFLT                                                                             \
     (((MAIR_OWBNT | MAIR_ORA | MAIR_OWA | MAIR_IWBNT | MAIR_IRA | MAIR_IWA) << MAIR_ATTR_WIDTH) | \
-        ((MAIR_DEV_nGnRE) << (MAIR_ATTR_WIDTH * 2)))
+     ((MAIR_DEV_nGnRE) << (MAIR_ATTR_WIDTH * 2))                                                | \
+     ((MAIR_OWBNT | MAIR_ONC) << (MAIR_ATTR_WIDTH*3)))
 
 /* PAR -  Physical Address Register */
 

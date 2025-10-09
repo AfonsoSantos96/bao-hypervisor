@@ -39,7 +39,7 @@
     {                                                                                         \
         unsigned long long _temp, _tempH;                                                     \
         asm volatile("mrrc p15, " #op1 ", %0, %1, " #crm "\n\r" : "=r"(_temp), "=r"(_tempH)); \
-        return ((_tempH << 32) | _temp);                                                      \
+        return ((_tempH << 32) | ((unsigned long)_temp));                                     \
     }                                                                                         \
     static inline void sysreg_##reg##_write(unsigned long long val)                           \
     {                                                                                         \
@@ -153,10 +153,10 @@ SYSREG_GEN_ACCESSORS(prlar_el1, 0, c6, c3, 1);
 SYSREG_GEN_ACCESSORS(cntfrq_el0, 0, c14, c0, 0);
 SYSREG_GEN_ACCESSORS(cnthp_ctl_el2, 4, c14, c2, 1);
 SYSREG_GEN_ACCESSORS(cntv_ctl_el0, 0, c14, c3, 1);
+SYSREG_GEN_ACCESSORS(cntp_tval_el2, 0, c14, c2, 0);
 SYSREG_GEN_ACCESSORS_64(cnthp_cval_el2, 6, c14);
 SYSREG_GEN_ACCESSORS_64(cntpct_el0, 0, c14);
 SYSREG_GEN_ACCESSORS_64(cntv_cval_el0, 3, c14);
-
 
 SYSREG_GEN_ACCESSORS(ich_misr_el2, 4, c12, c11, 2);
 SYSREG_GEN_ACCESSORS(ich_eisr_el2, 4, c12, c11, 3);
@@ -179,6 +179,21 @@ SYSREG_GEN_ACCESSORS(ich_vmcr_el2, 4, c12, c11, 7);
 SYSREG_GEN_ACCESSORS_64(icc_sgi1r_el1, 0, c12);
 
 SYSREG_GEN_ACCESSORS(vsctlr_el2, 4, c2, c0, 0);
+
+/* PMU */
+SYSREG_GEN_ACCESSORS(pmovsr_el2, 0, c9, c12, 3);
+SYSREG_GEN_ACCESSORS(pmcr_el2, 0, c9, c12, 0);
+SYSREG_GEN_ACCESSORS(pmselr_el2, 0, c9, c12, 5);
+SYSREG_GEN_ACCESSORS(pmcntenset_el2, 0, c9, c12, 1);
+SYSREG_GEN_ACCESSORS(pmcntenclr_el2, 0, c9, c12, 2);
+SYSREG_GEN_ACCESSORS(pmxevtyper_el2, 0, c9, c13, 1);
+SYSREG_GEN_ACCESSORS(pmintenset_el2, 0, c9, c14, 1);
+SYSREG_GEN_ACCESSORS(pmxevcntr_el2, 0, c9, c13, 2);
+SYSREG_GEN_ACCESSORS(pmevcntr0_el2, 0, c14, c8, 0);
+SYSREG_GEN_ACCESSORS(pmevcntr1_el2, 0, c14, c8, 1);
+SYSREG_GEN_ACCESSORS(pmevcntr2_el2, 0, c14, c8, 2);
+SYSREG_GEN_ACCESSORS(pmevcntr3_el2, 0, c14, c8, 3);
+
 
 #define SYSREG_GEN_GIC_LR(n, crn1, crn2, op2)            \
     SYSREG_GEN_ACCESSORS(ich_lr##n, 4, c12, crn1, op2);  \

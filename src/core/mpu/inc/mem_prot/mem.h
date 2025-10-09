@@ -61,6 +61,7 @@ void mpu_init();
 bool mpu_map(struct addr_space* as, struct mp_region* mem, bool lock);
 bool mpu_unmap(struct addr_space* as, struct mp_region* mem);
 void mem_vmpu_set_entry(struct addr_space* as, mpid_t mpid, struct mp_region* mpr, bool lock);
+mpid_t mem_vmpu_get_entry_by_addr(struct addr_space* as, vaddr_t addr);
 static inline void mpu_set_active(struct addr_space* as, bool active)
 {
     as->arch.mpu.active = active;

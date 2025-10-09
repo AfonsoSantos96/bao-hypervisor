@@ -10,6 +10,8 @@
 #include <config.h>
 #include <redundancy.h>
 
+extern struct config config;
+
 static void vm_master_init(struct vm* vm, const struct vm_config* config, vmid_t vm_id)
 {
     vm->master = cpu()->id;
@@ -52,13 +54,10 @@ void vm_vcpu_init(struct vm* vm, const struct vm_config* config)
     vcpu_arch_init(vcpu, vm);
     vcpu_arch_reset(vcpu, config->entry);
 
-    if(!config->monitor) {
-        cpu_add_vcpu(vcpu);
-        redundancy_checkpoint(vcpu);
-    }
-    else {
-        cpu()->monitor_vcpu = vcpu;
-    }
+vcpu->check.rollback = true;
+    // redundancy_init_checkpoint(vcpu, cpu()->id);
+
+    cpu_add_vcpu(vcpu);
 }
 
 void vm_map_mem_region(struct vm* vm, struct vm_mem_region* reg)
@@ -200,16 +199,24 @@ static void vm_init_ipc(struct vm* vm, const struct vm_config* config)
     }
 }
 
-static void vm_init_dev(struct vm* vm, const struct vm_config* config)
+static void vm_init_dev(struct vm* vm, const struct vm_config* vm_config)
 {
-    for (size_t i = 0; i < config->platform.dev_num; i++) {
-        struct vm_dev_region* dev = &config->platform.devs[i];
+    for (size_t i = 0; i < vm_config->platform.dev_num; i++) {
+        struct vm_dev_region* dev = &vm_config->platform.devs[i];
+
+        enum AS_SEC section = SEC_HYP_GLOBAL;
+
+        if(config.redundancy){
+            section = SEC_HYP_GLOBAL;
+            redundancy_set_device(vm, dev);
+        }
 
         size_t n = ALIGN(dev->size, PAGE_SIZE) / PAGE_SIZE;
 
         if (dev->va != INVALID_VA) {
-            mem_alloc_map_dev(&vm->as, SEC_VM_ANY, (vaddr_t)dev->va, dev->pa, n);
+            mem_alloc_map_dev(&vm->as, section, (vaddr_t)dev->va, dev->pa, n);
         }
+        
 
         for (size_t j = 0; j < dev->interrupt_num; j++) {
             if (!interrupts_vm_assign(vm, dev->interrupts[j])) {
@@ -218,9 +225,9 @@ static void vm_init_dev(struct vm* vm, const struct vm_config* config)
         }
     }
 
-    if (io_vm_init(vm, config)) {
-        for (size_t i = 0; i < config->platform.dev_num; i++) {
-            struct vm_dev_region* dev = &config->platform.devs[i];
+    if (io_vm_init(vm, vm_config)) {
+        for (size_t i = 0; i < vm_config->platform.dev_num; i++) {
+            struct vm_dev_region* dev = &vm_config->platform.devs[i];
             if (dev->id) {
                 if (!io_vm_add_device(vm, dev->id)) {
                     ERROR("Failed to add device to iommu");

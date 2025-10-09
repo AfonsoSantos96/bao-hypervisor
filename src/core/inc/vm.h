@@ -18,9 +18,13 @@
 #include <io.h>
 #include <ipc.h>
 
+#define STACK_CHECKPOINT_SIZE   1024
+
 struct checkpoint {
     struct arch_regs regs;
     struct vcpu_arch arch;
+    unsigned long stack[STACK_CHECKPOINT_SIZE];
+    unsigned long reg_has_addr;
     bool rollback;
 };
 
@@ -46,6 +50,11 @@ struct vm_platform {
 
     size_t region_num;
     struct vm_mem_region* regions;
+
+    paddr_t safe_mem_addr;
+    size_t safe_mem_size;
+    paddr_t stack_base;
+    size_t stack_size;
 
     size_t ipc_num;
     struct ipc* ipcs;

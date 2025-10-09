@@ -95,11 +95,6 @@ struct vm_config {
     colormap_t colors;
 
     /**
-     * Flag indicating the VM is the monitor (Used to the redundancy mechanism)
-     */
-    bool monitor;
-
-    /**
      * A description of the virtual platform available to the guest, i.e., the virtual machine
      * itself.
      */
@@ -129,6 +124,7 @@ extern struct config {
     /* The number of VMs specified by this configuration */
     size_t vmlist_size;
 
+    /* Flag used to enable redundancy mechanisms */
     bool redundancy;
     
     /* Array list with VM configuration */

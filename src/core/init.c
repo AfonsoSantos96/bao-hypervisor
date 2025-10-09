@@ -40,6 +40,8 @@ void init(cpuid_t cpu_id, paddr_t load_addr)
 
     sched_start();
 
+    fault_injection_init();
+
     vcpu_arch_entry();
 
     /* Should never reach here */

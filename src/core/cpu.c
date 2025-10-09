@@ -69,7 +69,8 @@ void cpu_send_msg(cpuid_t trgtcpu, struct cpu_msg* msg)
 bool cpu_get_msg(struct cpu_msg* msg)
 {
     struct cpu_msg_node* node = NULL;
-    if ((node = (struct cpu_msg_node*)list_pop(&cpu()->interface->event_list)) != NULL) {
+    if ((node = (struct cpu_msg_node*)list_pop(&cpu_if(cpu()->id)->event_list)) != NULL) {
+    // if ((node = (struct cpu_msg_node*)list_pop(&cpu()->interface->event_list)) != NULL) {
         *msg = node->msg;
         objpool_free(&msg_pool, node);
         return true;

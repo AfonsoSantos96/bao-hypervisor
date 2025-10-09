@@ -59,7 +59,7 @@ boot_arch_profile_init:
     mcr p15, 4, r4, c6, c2, 1   // HPRSELR
     ldr r3, =_image_start
     and r3, r3, #PRBAR_BASE_MSK
-    orr r3, r3, #PRBAR_SH_IS
+    orr r3, r3, #PRBAR_SH_OS
     orr r3, r3, #PRBAR_AP_RW_EL2
     mcr p15, 4, r3, c6, c3, 0   // HPRBAR
     ldr r10, =_image_load_end
@@ -81,7 +81,7 @@ boot_arch_profile_init:
     mcr p15, 4, r4, c6, c2, 1   // HPRSELR
     ldr r3, =_image_noload_start
     and r3, r3, #PRBAR_BASE_MSK
-    orr r3, r3, #PRBAR_SH_IS
+    orr r3, r3, #PRBAR_SH_OS
     orr r3, r3, #PRBAR_AP_RW_EL2
     mcr p15, 4, r3, c6, c3, 0   // HPRBAR
     ldr r3, =_image_end
@@ -97,7 +97,7 @@ skip_non_loadable:
     mcr p15, 4, r4, c6, c2, 1   // HPRSELR
     mrc p15, 4, r3, c13, c0, 2  // HTPIDR (read CPU base addr)
     and r3, r3, #PRBAR_BASE_MSK
-    orr r3, r3, #PRBAR_SH_IS
+    orr r3, r3, #PRBAR_SH_OS
     orr r3, r3, #PRBAR_AP_RW_EL2
     mcr p15, 4, r3, c6, c3, 0   // HPRBAR
     mrc p15, 4, r3, c13, c0, 2  // HTPIDR (read CPU base addr)

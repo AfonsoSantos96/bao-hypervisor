@@ -7,6 +7,7 @@
 #include <arch/sysregs.h>
 #include <interrupts.h>
 #include <vtimer.h>
+#include <config.h>
 
 void vmm_arch_init()
 {
@@ -20,4 +21,12 @@ void vmm_arch_init()
     sysreg_cptr_el2_write(0);
 
     interrupts_set_shared(VTIMER_IRQ_ID);
+
+    if(config.redundancy == true){
+        for (size_t i = 0; i < config.vmlist[0].platform.dev_num; i++){
+            if (config.vmlist[0].platform.devs[i].interrupt_num > 0)
+                for (size_t j = 0; j<config.vmlist[0].platform.devs[i].interrupt_num; j++)
+                    interrupts_set_shared(config.vmlist[0].platform.devs[i].interrupts[i]);
+        }
+    }
 }

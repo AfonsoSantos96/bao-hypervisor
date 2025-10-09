@@ -7,9 +7,8 @@
 #include <cpu.h>
 #include <vm.h>
 #include <ipc.h>
-#include <sched.h>
 #include <redundancy.h>
-#include <config.h>
+#include <fault_inj.h>
 
 long int hypercall(unsigned long id)
 {
@@ -29,10 +28,12 @@ long int hypercall(unsigned long id)
                 break;
             }
         case HC_REDUNDANCY:
-            ret = redundancy_hypercall();
+            ret = redundancy_routine(NULL, true);
             break;
         case HC_MONITOR:
-            ret = monitor_hypercall(arg1);
+            fault_inj_report_print(cpu()->id, cpu()->vcpu);
+            while(1);
+            // SCHED_COUNTER_START;
             break;
         default:
             WARNING("Unknown hypercall id %d", id);

@@ -10,6 +10,44 @@
 
 .text 
 
+.macro DISABLE_PMU
+
+    mov r0, #0
+    mcr p15, 0, r0, c9, c12, 0
+
+.endm
+
+.macro ENABLE_PMU
+
+//    mov r0, #1
+//    mcr p15, 0, r0, c9, c12, 0
+    mov r0, #0x7                      // Counter 2 For the Scheduler
+    mcr p15, 0, r0, c9, c12, 1
+
+.endm
+
+.macro ENABLE_HYP_PMU_MODE
+
+//    mov r0, #1
+//    mcr p15, 0, r0, c9, c12, 0
+    mov r0, #7                      // disable all PMU counters except the one used on HYP mode
+    mcr p15, 0, r0, c9, c12, 2
+    mov r0, #8                      // Counter 3 for Hypervisor execution clock cycles
+    mcr p15, 0, r0, c9, c12, 1
+
+.endm
+
+.macro DISABLE_HYP_PMU_MODE
+
+//    mov r0, #1
+//    mcr p15, 0, r0, c9, c12, 0
+    mov r0, #8                      // disable all PMU counters except the one used on HYP mode
+    mcr p15, 0, r0, c9, c12, 2
+    mov r0, #7                      // Counter 3 for Hypervisor execution clock cycles
+    mcr p15, 0, r0, c9, c12, 1
+
+.endm
+
 .macro SAVE_HYP_GPRS
 
     push {r0-r12}
@@ -51,6 +89,8 @@
     SAVE_SP
     push {r0-r12}
     SAVE_ELR_SPSR
+ENABLE_HYP_PMU_MODE
+@ DISABLE_PMU
     /* update prenr_el2 to enable all hypervisor regions  */
     mrc p15, 4, r0, c13, c0, 2  // Read HTPIDR (CPU base address)
     mov r1, #CPU_AS_ARCH_MPU_HPRENR_OFF
@@ -107,7 +147,7 @@
 
     mrs r14, SPSR_hyp
     and r14, r14, #0x1F
-    
+
     cmp r14, #SPSR_USR
     beq 1f
     cmp r14, #SPSR_IRQ
@@ -169,7 +209,8 @@
     beq 1f
     bl  vcpu_context_switch
 1:
-    ldr r0, [r5, #VCPU_BLOCKED_COUNT]
+    @ ldr r0, [r5, #VCPU_BLOCKED_COUNT]
+    mov r0, #0
     cmp r0, #0
     beq 2f
 11:
@@ -178,12 +219,12 @@
 2:
     add r0, r5, #VCPU_REGS_OFF
     mov sp, r0
-
+//ENABLE_PMU
+DISABLE_HYP_PMU_MODE
     LOAD_ELR_SPSR
     pop {r0-r12}
     LOAD_SP
     pop {r14}
-
     eret
     b   .
 
@@ -242,7 +283,8 @@ hyp_irq_handler:
     VM_EXIT
     SET_SP
     bl  gic_handle
-    VM_ENTRY
+    ENTRY
+    @ VM_ENTRY
 
 
 .global hyp_fiq_handler

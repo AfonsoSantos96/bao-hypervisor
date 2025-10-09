@@ -359,7 +359,7 @@ bool mem_unmap_range(struct addr_space* as, vaddr_t vaddr, size_t size, bool bro
         size_t top_size = limit >= r_limit ? 0 : r_limit - limit;
         size_t bottom_size = vaddr <= r_base ? 0 : vaddr - r_base;
 
-        mem_vmpu_remove_region(as, mpid, true);
+        mem_vmpu_remove_region(as, mpid, broadcast);
 
         if (top_size > 0) {
             struct mp_region top = reg;
@@ -388,6 +388,14 @@ bool mem_unmap_range(struct addr_space* as, vaddr_t vaddr, size_t size, bool bro
 void mem_unmap(struct addr_space* as, vaddr_t at, size_t num_pages, bool free_ppages)
 {
     if (mem_unmap_range(as, at, num_pages * PAGE_SIZE, true) && free_ppages) {
+        struct ppages ppages = mem_ppages_get(at, num_pages);
+        mem_free_ppages(&ppages);
+    }
+}
+
+void mem_unmap_private(struct addr_space* as, vaddr_t at, size_t num_pages, bool free_ppages)
+{
+    if (mem_unmap_range(as, at, num_pages * PAGE_SIZE, false) && free_ppages) {
         struct ppages ppages = mem_ppages_get(at, num_pages);
         mem_free_ppages(&ppages);
     }
@@ -485,6 +493,9 @@ vaddr_t mem_alloc_map_dev(struct addr_space* as, as_sec_t section, vaddr_t at, p
     size_t num_pages)
 {
     struct ppages temp_page = mem_ppages_get(pa, num_pages);
-    return mem_alloc_map(as, section, &temp_page, at, num_pages,
-        as->type == AS_HYP ? PTE_HYP_DEV_FLAGS : PTE_VM_DEV_FLAGS);
+
+    mem_flags_t mem_flags = (as->type == AS_HYP ? PTE_HYP_DEV_FLAGS : PTE_VM_DEV_FLAGS);
+    if(config.redundancy) {mem_flags = PTE_HYP_DEV_FLAGS;}
+
+    return mem_alloc_map(as, section, &temp_page, at, num_pages, mem_flags);
 }

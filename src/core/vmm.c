@@ -11,8 +11,15 @@
 #include <fences.h>
 #include <string.h>
 #include <ipc.h>
+#ifdef REDUNDANCY
+#include <redundancy.h>
+#endif
 
 #define VMM_MAX_CPU_PER_VCPU   ((PLAT_CPU_NUM/CONFIG_VCPU_NUM) + (PLAT_CPU_NUM%CONFIG_VCPU_NUM))
+
+__attribute__((weak)) void redundancy_voter_init(){
+    return;
+}
 
 static struct vm_assignment {
     spinlock_t lock;
@@ -45,8 +52,26 @@ static size_t max_vcpu_per_cpu() {
     return max_vcpu;
 }
 
+static void vmm_assign_redundancy_vcpus()
+{
+    for (size_t i = 0; i < config.vmlist_size; i++) {
+        struct vm_config *vm_config = &config.vmlist[i];
+        struct vm_assignment *vm_assignment = &vm_assign[i];
+        // size_t vm_cpu_num = vm_config->platform.cpu_num;
+            // Assign only if the CPU has affinity to the VM
+        vm_assignment->cpus |= (1UL << vm_config->cpu_affinity);
+        vm_assignment->ncpus += 1;
+    }
+}
+
 static bool vmm_assign_vcpus()
 {
+    vmm_assign_redundancy_vcpus();
+    if(config.redundancy){
+        redundancy_voter_init();
+        return true;
+    }
+
     size_t max_vcpus = max_vcpu_per_cpu();
     cpumap_t exclusive_cpus = 0;
     size_t cpu_vcpu_count[PLAT_CPU_NUM] = { 0 };

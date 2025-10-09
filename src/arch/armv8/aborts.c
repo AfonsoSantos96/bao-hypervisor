@@ -12,18 +12,24 @@
 #include <config.h>
 #include <hypercall.h>
 
+#include <redundancy.h>
+
 typedef void (*abort_handler_t)(unsigned long, unsigned long, unsigned long, unsigned long);
 
 void aborts_data_lower(unsigned long iss, unsigned long far, unsigned long il, unsigned long ec)
 {
     if (!(iss & ESR_ISS_DA_ISV_BIT) || (iss & ESR_ISS_DA_FnV_BIT)) {
-        ERROR("no information to handle data abort (0x%x)", far);
+        redundancy_abort(cpu()->vcpu, NULL);
+        return;
+        // ERROR("no information to handle data abort (0x%x)", far);
     }
 
     unsigned long DSFC = bit64_extract(iss, ESR_ISS_DA_DSFC_OFF, ESR_ISS_DA_DSFC_LEN) & (0xf << 2);
 
     if (DSFC != ESR_ISS_DA_DSFC_TRNSLT && DSFC != ESR_ISS_DA_DSFC_PERMIS) {
-        ERROR("data abort is not translation fault - cant deal with it");
+        redundancy_abort(cpu()->vcpu, NULL);
+        return;
+        // ERROR("data abort is not translation fault - cant deal with it");
     }
 
     vaddr_t addr = far;
@@ -43,10 +49,13 @@ void aborts_data_lower(unsigned long iss, unsigned long far, unsigned long il, u
             unsigned long pc_step = 2 + (2 * il);
             vcpu_writepc(cpu()->vcpu, vcpu_readpc(cpu()->vcpu) + pc_step);
         } else {
-            ERROR("data abort emulation failed (0x%x)", far);
+            redundancy_abort(cpu()->vcpu, NULL);
+            // ERROR("data abort emulation failed (0x%x)", far);
         }
     } else {
-        ERROR("no emulation handler for abort(0x%x at 0x%x)", far, vcpu_readpc(cpu()->vcpu));
+        redundancy_abort(cpu()->vcpu, NULL);
+        return;
+        //ERROR("no emulation handler for abort(0x%x at 0x%x)", far, vcpu_readpc(cpu()->vcpu));
     }
 }
 
@@ -88,7 +97,7 @@ static inline void syscall_handler(unsigned long iss, unsigned long far, unsigne
 }
 
 void hvc_handler(unsigned long iss, unsigned long far, unsigned long il, unsigned long ec)
-{
+{PMU_DISABLE;
     syscall_handler(iss, far, il, ec);
 }
 
@@ -160,6 +169,10 @@ abort_handler_t abort_handlers[64] = {
 
 void aborts_sync_handler()
 {
+    /*********** FI Report ***********/
+    // PMU_DISABLE;
+    // PMU_COUNTER_STOP(SCHED_PMU_COUNTER);
+    /*********** FI Report ***********/
     unsigned long esr = sysreg_esr_el2_read();
     unsigned long far = sysreg_far_el2_read();
     unsigned long hpfar = sysreg_hpfar_el2_read();
@@ -179,6 +192,10 @@ void aborts_sync_handler()
     if (handler) {
         handler(iss, ipa_fault_addr, il, ec);
     } else {
-        ERROR("no handler for abort ec = 0x%x", ec); // unknown guest exception
+        redundancy_abort(cpu()->vcpu, NULL);
+        // ERROR("no handler for abort ec = 0x%x", ec); // unknown guest exception
     }
+    /*********** FI Report ***********/
+    // PMU_ENABLE;
+    /*********** FI Report ***********/
 }

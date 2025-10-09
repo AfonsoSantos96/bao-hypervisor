@@ -16,3 +16,5 @@ core-objs-y+=hypercall.o
 core-objs-y+=timer.o
 core-objs-y+=sched.o
 core-objs-y+=redundancy.o
+core-objs-y+=fault_inj.o
+core-objs-y+=voter.o
