@@ -7,18 +7,19 @@
 
 struct platform platform = {
 
-    .cpu_num = 2,
+    .cpu_num = 4,
     .region_num = 1,
     .regions =  (struct mem_region[]) {
         {
             // DRAM, 0MB-1MB
             .base = 0x31780000,        // SRAM0
-            .size = 0x100000
+            .size = 0x05100000
+            // .size = 0x100000
         }
     },
 
     .console = {
-//        .base = 0x40170000          // Linflexd_0
+    //    .base = 0x40170000          // Linflexd_0
         .base = 0x42980000          // Linflexd_9
     },
 
@@ -26,7 +27,7 @@ struct platform platform = {
 
         .clusters =  {
             .num = 1,
-            .core_num = (size_t[]) {2}
+            .core_num = (size_t[]) {4}
         },
 
         .gic = {

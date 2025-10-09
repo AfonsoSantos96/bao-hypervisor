@@ -6,6 +6,8 @@
 #ifndef __PLAT_PLATFORM_H__
 #define __PLAT_PLATFORM_H__
 
-#include <drivers/psi5s_uart.h>
+#include <drivers/linflexd_uart.h>
+
+#define PLAT_TIMER_FREQ (10000000ull) //10 MHz
 
 #endif
