@@ -10,7 +10,7 @@ CPU:=cortex-r52
 
 GIC_VERSION:=GICV3
 
-drivers = psi5s_uart
+drivers = linflexd_uart
 
 platform_description:=s32z270_desc.c
 
