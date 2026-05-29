@@ -27,12 +27,13 @@ void vmm_arch_profile_init()
         timer_ctl->CNTCR |= GENERIC_TIMER_CNTCTL_CNTCR_EN;
         fence_ord_write();
 
-        timer_freq = timer_ctl->CNTDIF0;
+        timer_freq = platform.arch.generic_timer.fixed_freq;
+        // timer_freq = timer_ctl->CNTDIF0;
 
         mem_unmap(&cpu()->as, (vaddr_t)timer_ctl, sizeof(struct generic_timer_cntctrl), false);
     }
 
     cpu_sync_barrier(&cpu_glb_sync);
 
-    sysreg_cntfrq_el0_write(timer_freq);
+    sysreg_cntfrq_el0_write(40000000);//timer_freq);
 }

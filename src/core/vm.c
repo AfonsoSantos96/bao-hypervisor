@@ -334,8 +334,12 @@ struct vm* vm_init(struct vm_allocation* vm_alloc, const struct vm_config* vm_co
         vm_init_ipc(vm, vm_config);
         vm_init_remio(vm, vm_config);
     }
-
     cpu_sync_and_clear_msgs(&vm->sync);
+
+    // Configure memory throttling if specified in the config file.
+    if(vm_config->mem_throth.budget && vm_config->mem_throth.period_us)
+        mem_throt_init((unsigned long) vm_config->mem_throth.budget,
+                        (unsigned long long) vm_config->mem_throth.period_us);
 
     return vm;
 }

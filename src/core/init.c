@@ -12,6 +12,7 @@
 #include <printk.h>
 #include <platform.h>
 #include <vmm.h>
+#include <config.h>
 
 void init(cpuid_t cpu_id)
 {

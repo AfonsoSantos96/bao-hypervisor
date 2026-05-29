@@ -12,6 +12,7 @@
 #include <spinlock.h>
 #include <mem.h>
 #include <list.h>
+#include <mem_throt.h>
 
 #ifndef __ASSEMBLER__
 
@@ -36,6 +37,14 @@ struct cpu {
     struct cpuif* interface;
 
     uint8_t stack[STACK_SIZE] __attribute__((aligned(PAGE_SIZE)));
+
+    mem_throt_t mem_throt;
+
+    BITMAP_ALLOC(events_bitmap, EVENTS_CNTR_MAX_NUM);
+
+    uint64_t implemented_event_counters;
+
+    irq_handler_t array_interrupt_functions[EVENTS_CNTR_MAX_NUM];
 
 } __attribute__((aligned(PAGE_SIZE)));
 struct cpu_msg {

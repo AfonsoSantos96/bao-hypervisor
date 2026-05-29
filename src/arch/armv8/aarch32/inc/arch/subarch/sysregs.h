@@ -92,6 +92,17 @@ SYSREG_GEN_ACCESSORS(hcr, 4, c1, c1, 0)
 SYSREG_GEN_ACCESSORS(hcr2, 4, c6, c0, 0)
 SYSREG_GEN_ACCESSORS_MERGE(hcr_el2, hcr, hcr2)
 SYSREG_GEN_ACCESSORS(cntfrq_el0, 0, c14, c0, 0)
+SYSREG_GEN_ACCESSORS(cnthp_ctl_el2, 4, c14, c2, 1)
+SYSREG_GEN_ACCESSORS(cnthp_tval_el2, 4, c14, c2, 0)
+SYSREG_GEN_ACCESSORS(mdcr_el2, 4, c1, c1, 1)        // HDCR
+SYSREG_GEN_ACCESSORS(pmcntenclr_el0, 0, c9, c12, 2)
+SYSREG_GEN_ACCESSORS(pmcntenset_el0, 0, c9, c12, 1)
+SYSREG_GEN_ACCESSORS(pmselr_el0, 0, c9, c12, 5)
+SYSREG_GEN_ACCESSORS(pmxevtyper_el0, 0, c9, c13, 1)
+SYSREG_GEN_ACCESSORS(pmxevcntr_el0, 0, c9, c13, 2)
+SYSREG_GEN_ACCESSORS(pmintenset_el1, 0, c9, c14, 1)
+SYSREG_GEN_ACCESSORS(pmintenclr_el1, 0, c9, c14, 2)
+SYSREG_GEN_ACCESSORS(pmovsclr_el0, 0, c9, c12, 3)   // PMOVSR
 
 SYSREG_GEN_ACCESSORS(mpuir_el2, 4, c0, c0, 4)
 SYSREG_GEN_ACCESSORS(prselr_el2, 4, c6, c2, 1)
@@ -116,6 +127,14 @@ SYSREG_GEN_ACCESSORS_64(icc_sgi1r_el1, 0, c12)
 
 SYSREG_GEN_ACCESSORS(vsctlr_el2, 4, c2, c0, 0)
 SYSREG_GEN_ACCESSORS(sctlr_el2, 4, c1, c0, 0)
+
+SYSREG_GEN_ACCESSORS(hactlr, 4, c1, c0, 1)
+SYSREG_GEN_ACCESSORS(hactlr2, 4, c1, c0, 3)
+SYSREG_GEN_ACCESSORS_MERGE(actlr_el2, hactlr, hactlr2) // hactlr
+SYSREG_GEN_ACCESSORS(imp_periphregionr, 0, c15, c0, 0)
+SYSREG_GEN_ACCESSORS(flashifregionr, 0, c15, c0, 1)
+SYSREG_GEN_ACCESSORS(pmccfiltr_el0, 0, c14, c15, 7)
+
 
 #define SYSREG_GEN_GIC_LR(n, crn1, crn2, op2)           \
     SYSREG_GEN_ACCESSORS(ich_lr##n, 4, c12, crn1, op2)  \

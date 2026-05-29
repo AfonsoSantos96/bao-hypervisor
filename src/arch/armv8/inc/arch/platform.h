@@ -32,7 +32,13 @@ struct arch_platform {
 
     struct {
         paddr_t base_addr;
+        unsigned long timer_irq_num;
+        unsigned long fixed_freq;
     } generic_timer;
+
+    struct {
+        unsigned long events_irq_offset;
+    } events;
 
     struct clusters {
         size_t num;

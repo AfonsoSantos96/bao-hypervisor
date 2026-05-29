@@ -119,6 +119,8 @@ void cpu_standby_wakeup(void)
     }
 
     if (cpu()->vcpu != NULL) {
+        if(cpu()->mem_throt.throttled == true) 
+            mem_wakeup();
         vcpu_run(cpu()->vcpu);
     } else {
         cpu_standby();
