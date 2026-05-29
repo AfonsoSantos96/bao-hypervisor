@@ -6,7 +6,11 @@
 #ifndef __PLAT_PLATFORM_H__
 #define __PLAT_PLATFORM_H__
 
+#include <bao.h>
 #include <drivers/linflexd_uart.h>
+
+void plat_init(void);
+void plat_cpu_init(cpuid_t, paddr_t);
 
 #define PLAT_TIMER_FREQ (10000000ull) //10 MHz
 

@@ -59,5 +59,6 @@ void mpu_enable(void);
 bool mpu_map(struct addr_space* as, struct mp_region* mem, bool locked);
 bool mpu_unmap(struct addr_space* as, struct mp_region* mem);
 bool mpu_update(struct addr_space* as, struct mp_region* mpr);
+void mem_unmap_private(struct addr_space* as, vaddr_t at, size_t num_pages, bool free_ppages);
 
 #endif /* __MEM_PROT_H__ */

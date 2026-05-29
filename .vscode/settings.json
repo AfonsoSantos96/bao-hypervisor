@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "cpu.h": "c",
+        "mem_throt.h": "c",
+        "pmu.h": "c",
+        "interrupts.h": "c",
+        "timer_module.h": "c",
+        "platform.h": "c",
+        "bitmap.h": "c"
+    }
+}

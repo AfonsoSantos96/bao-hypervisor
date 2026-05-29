@@ -37,6 +37,9 @@ cpp=		$(CROSS_COMPILE)cpp
 sstrip= 	$(CROSS_COMPILE)strip
 cc=			$(CROSS_COMPILE)gcc
 ld = 		$(CROSS_COMPILE)ld
+# Automatically locate libgcc.a (for __aeabi_* symbols)
+LIBGCC_PATH := $(shell $(cc) $(CFLAGS) -print-libgcc-file-name)
+
 as=			$(CROSS_COMPILE)as
 objcopy=	$(CROSS_COMPILE)objcopy
 objdump=	$(CROSS_COMPILE)objdump
@@ -47,8 +50,8 @@ endif
 HOST_CC:=gcc
 
 #Makefile arguments and default values
-DEBUG:=n
-OPTIMIZATIONS:=2
+DEBUG:=y
+OPTIMIZATIONS:=0
 CONFIG=
 PLATFORM=
 
@@ -122,8 +125,11 @@ build_dir:=$(cur_dir)/build/$(PLATFORM)/$(CONFIG)
 bin_dir:=$(cur_dir)/bin/$(PLATFORM)/$(CONFIG)
 directories:=$(build_dir) $(bin_dir)
 
+# src_dirs+=$(cpu_arch_dir) $(lib_dir) $(core_dir) $(core_mem_prot_dir) \
+# 	$(platform_dir) $(addprefix $(drivers_dir)/, $(drivers))
 src_dirs+=$(cpu_arch_dir) $(lib_dir) $(core_dir) $(core_mem_prot_dir) \
-	$(platform_dir) $(addprefix $(drivers_dir)/, $(drivers))
+	$(platform_dir) $(platform_dir)/bsp \
+	$(addprefix $(drivers_dir)/, $(drivers))
 inc_dirs:=$(addsuffix /inc, $(src_dirs))
 
 build_dirs:=$(patsubst $(src_dir)%, $(build_dir)%, $(src_dirs) $(inc_dirs))
@@ -236,10 +242,9 @@ ifeq ($(CC_IS_GCC),y)
 		-Wshift-count-negative  -Wuninitialized \
 		-Wunused -Wunused-local-typedefs  -Wunused-parameter \
 		-Wunused-result -Wvla \
-		-Wconversion -Wsign-conversion \
 		-Wmissing-prototypes -Wmissing-declarations  \
 		-Wswitch-default -Wshadow -Wshadow=global \
-		-Wcast-qual -Wunused-macros \
+		-Wcast-qual \
 		-Wstrict-prototypes -Wunused-but-set-variable
 
 	override CFLAGS+=-Wno-unused-command-line-argument \
@@ -269,7 +274,7 @@ all: $(targets-y)
 
 $(bin_dir)/$(PROJECT_NAME).elf: $(gens) $(objs-y) $(ld_script_temp)
 	@echo "Linking			$(patsubst $(cur_dir)/%, %, $@)"
-	@$(ld) $(LDFLAGS) -T$(ld_script_temp) $(objs-y) -o $@
+	@$(ld) $(LDFLAGS) -T$(ld_script_temp) $(objs-y) -o $@ $(LIBGCC_PATH)
 	@$(objdump) -S --wide $@ > $(basename $@).asm
 	@$(readelf) -a --wide $@ > $@.txt
 
@@ -315,7 +320,7 @@ $(asm_defs_hdr): $(asm_defs_src)
 	@$(cc) -S $(CFLAGS) -DGENERATING_DEFS $< -o - \
 		| awk '($$1 == "//#" || $$1 == "##" || $$1 == "@#")   \
 			{ gsub("#", "", $$3); print "#define " $$2 " " $$3 }' > $@
-
+	
 $(asm_defs_hdr).d: $(asm_defs_src)
 	@echo "Creating dependency	$(patsubst $(cur_dir)/%, %,\
 		 $(patsubst %.d,%, $@))"

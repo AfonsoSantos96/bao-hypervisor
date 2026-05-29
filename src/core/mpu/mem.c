@@ -638,6 +638,14 @@ void mem_unmap(struct addr_space* as, vaddr_t at, size_t num_pages, bool free_pp
     }
 }
 
+void mem_unmap_private(struct addr_space* as, vaddr_t at, size_t num_pages, bool free_ppages)
+{
+    if (mem_unmap_range(as, at, num_pages * PAGE_SIZE, false) && free_ppages) {
+        struct ppages ppages = mem_ppages_get(at, num_pages);
+        mem_free_ppages(&ppages);
+    }
+}
+
 vaddr_t mem_map_cpy(struct addr_space* ass, struct addr_space* asd, vaddr_t vas, vaddr_t vad,
     size_t num_pages)
 {
